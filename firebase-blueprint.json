@@ -1,0 +1,288 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Mobile phone, wearable, audio gear, or accessory sold at CRS Shopping Centre.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "category": { "type": "string" },
+        "sku": { "type": "string" },
+        "imei": { "type": "string" },
+        "description": { "type": "string" },
+        "warrantyInfo": { "type": "string" },
+        "costPrice": { "type": "number" },
+        "sellPrice": { "type": "number" },
+        "gstRate": { "type": "number" },
+        "stockQty": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "imageUri": { "type": "string" },
+        "drawableKey": { "type": "string" },
+        "activeOnStore": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["name", "brand", "category", "sku", "costPrice", "sellPrice", "stockQty", "lowStockThreshold", "activeOnStore", "featured", "createdAt", "updatedAt"]
+    },
+    "PublicShopConfig": {
+      "title": "PublicShopConfig",
+      "description": "Public storefront identity and WhatsApp ordering contact.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "currencySymbol": { "type": "string" },
+        "invoiceFooter": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopName", "whatsappNumber", "phone", "address", "currencySymbol", "updatedAt"]
+    },
+    "AdminPrivateSettings": {
+      "title": "AdminPrivateSettings",
+      "description": "Private admin tax and invoice configuration.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "gstin": { "type": "string" },
+        "defaultGstRate": { "type": "number" },
+        "gstByDefault": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultGstRate", "gstByDefault", "updatedAt"]
+    },
+    "ServiceRequest": {
+      "title": "ServiceRequest",
+      "description": "Publicly submitted customer mobile service request or enquiry (read/managed only by admin).",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "enquiryType": { "type": "string", "enum": ["Service", "ProductEnquiry"] },
+        "deviceBrand": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "issueDescription": { "type": "string" },
+        "notes": { "type": "string" },
+        "photoBase64": { "type": "string", "description": "Optional compressed Base64 JPEG of the customer device" },
+        "status": { "type": "string", "enum": ["New", "Reviewed", "Converted", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "customerPhone", "enquiryType", "issueDescription", "status", "createdAt"]
+    },
+    "WhatsAppOrder": {
+      "title": "WhatsAppOrder",
+      "description": "Admin-registered WhatsApp order or enquiry.",
+      "type": "object",
+      "properties": {
+        "orderRef": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "customerMessage": { "type": "string" },
+        "status": { "type": "string", "enum": ["Enquiry", "Confirmed", "Completed", "Cancelled"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderRef", "customerName", "customerPhone", "productName", "quantity", "totalAmount", "status", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile and spend history (admin-only).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "gstin": { "type": "string" },
+        "notes": { "type": "string" },
+        "totalSpent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "totalSpent", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Distributor or spare parts vendor (admin-only).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "contactPerson": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "gstin": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "createdAt", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Permanent digital invoice and manual sale payment record (admin-only).",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "customerGstin": { "type": "string" },
+        "gstEnabled": { "type": "boolean" },
+        "subtotal": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "discount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "amountReceived": { "type": "number" },
+        "outstandingBalance": { "type": "number" },
+        "paymentReceivedDate": { "type": "string" },
+        "paymentNotes": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Partial", "Pending"] },
+        "warrantyDetails": { "type": "string" },
+        "notes": { "type": "string" },
+        "items": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "customerName", "gstEnabled", "subtotal", "gstAmount", "discount", "grandTotal", "amountReceived", "outstandingBalance", "paymentStatus", "items", "createdAt", "updatedAt"]
+    },
+    "RepairTicket": {
+      "title": "RepairTicket",
+      "description": "Mobile service and repair record (admin-only).",
+      "type": "object",
+      "properties": {
+        "ticketNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "deviceBrand": { "type": "string" },
+        "deviceModel": { "type": "string" },
+        "imeiOrSerial": { "type": "string" },
+        "issueDescription": { "type": "string" },
+        "accessoriesIncluded": { "type": "string" },
+        "estimatedCost": { "type": "number" },
+        "partsCost": { "type": "number" },
+        "finalCost": { "type": "number" },
+        "advancePaid": { "type": "number" },
+        "photoBase64": { "type": "string", "description": "Optional compressed Base64 JPEG of the device or repair" },
+        "status": { "type": "string", "enum": ["Received", "Diagnosing", "Waiting Parts", "Ready", "Delivered"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketNumber", "customerName", "customerPhone", "deviceBrand", "deviceModel", "issueDescription", "estimatedCost", "partsCost", "finalCost", "advancePaid", "status", "createdAt", "updatedAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Supplier stock-in purchase entry (admin-only).",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "referenceNo": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "unitCost": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Pending"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierName", "productName", "quantity", "unitCost", "totalCost", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operational shop expense record (admin-only).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "notes": { "type": "string" },
+        "incurredAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "amount", "paymentMethod", "incurredAt", "createdAt", "updatedAt"]
+    },
+    "AuthorizedEmail": {
+      "title": "AuthorizedEmail",
+      "description": "Allowlisted authorized admin email entry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly browsable product catalog managed exclusively by authenticated admins."
+    },
+    "/shop_config/{configId}": {
+      "schema": { "$ref": "#/entities/PublicShopConfig" },
+      "description": "Public storefront configuration document (`public`)."
+    },
+    "/admin_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminPrivateSettings" },
+      "description": "Admin-only shop tax and invoice defaults."
+    },
+    "/service_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ServiceRequest" },
+      "description": "Customer mobile service & enquiry dropbox (public create-only, admin read/manage)."
+    },
+    "/whatsapp_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/WhatsAppOrder" },
+      "description": "Admin-registered WhatsApp orders and enquiries."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Admin-only customer profiles and spend history."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Admin-only supplier directory."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Admin-only permanent digital invoices and manual payment records."
+    },
+    "/repairs/{repairId}": {
+      "schema": { "$ref": "#/entities/RepairTicket" },
+      "description": "Admin-only mobile service and repair job history."
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/Purchase" },
+      "description": "Admin-only supplier stock purchases."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Admin-only shop expenses."
+    },
+    "/authorized_emails/{email}": {
+      "schema": { "$ref": "#/entities/AuthorizedEmail" },
+      "description": "Admin allowlist by verified email address."
+    }
+  }
+}

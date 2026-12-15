@@ -1,0 +1,6 @@
+{
+  "name": "CRS Shopping Centre",
+  "description": "CRS Shopping Centre storefront with WhatsApp ordering (919943293140) and Firebase-protected Admin Panel for inventory, digital PDF/WhatsApp invoices, mobile repairs, customer enquiries, manual payment records, and business reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

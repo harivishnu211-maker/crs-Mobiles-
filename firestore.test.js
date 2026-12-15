@@ -326,3 +326,86 @@ test("Service photo attachment & admin purchase update rules", async () => {
     nonAdminDb().collection("purchases").doc("pur_1").update({ paymentStatus: "Paid" })
   );
 });
+
+test("Public categories, brands, banners, customer order creation, and zero-PII repair tracking", async () => {
+  const now = new Date(Date.now() - 2000);
+  const visitor = unauthDb();
+  const admin = adminDb();
+
+  await assertSucceeds(
+    admin.collection("categories").doc("cat_mobiles").set({
+      name: "Mobile Phones",
+      slug: "mobile-phones",
+      subcategories: ["Smartphones", "5G Phones"],
+      displayOrder: 0,
+      visible: true,
+      archived: false,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+  await assertSucceeds(visitor.collection("categories").get());
+  await assertFails(visitor.collection("categories").doc("cat_hack").set({ name: "Hack", slug: "hack", displayOrder: 1, visible: true, archived: false, createdAt: now, updatedAt: now }));
+
+  await assertSucceeds(
+    admin.collection("brands").doc("brand_apple").set({
+      name: "Apple",
+      slug: "apple",
+      displayOrder: 0,
+      visible: true,
+      archived: false,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+  await assertSucceeds(visitor.collection("brands").get());
+
+  await assertSucceeds(
+    visitor.collection("whatsapp_orders").doc("ord_pub_1").set({
+      orderRef: "CRS-ORD-0001",
+      customerName: "Ramesh",
+      customerPhone: "9876543210",
+      productName: "iPhone 16",
+      quantity: 1,
+      unitPrice: 79900,
+      totalAmount: 79900,
+      fulfillmentType: "Store Collection",
+      status: "New Order",
+      source: "Website",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+  await assertFails(visitor.collection("whatsapp_orders").get());
+  await assertFails(
+    visitor.collection("whatsapp_orders").doc("ord_pub_bad").set({
+      orderRef: "CRS-ORD-0002",
+      customerName: "Ramesh",
+      customerPhone: "9876543210",
+      productName: "iPhone 16",
+      quantity: 1,
+      totalAmount: 79900,
+      status: "Confirmed",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  await assertSucceeds(
+    admin.collection("repair_tracking").doc("CRS-SRV-0001_9876543210").set({
+      serviceId: "CRS-SRV-0001",
+      brand: "Samsung",
+      model: "Galaxy A55",
+      status: "Completed",
+      receivedDate: "2026-12-10",
+      latestUpdate: "Repair completed and ready for collection.",
+      estimatedCharges: 2400,
+      showEstimateToCustomer: true,
+      expectedDeliveryDate: "2026-12-15",
+      updatedAt: now,
+    })
+  );
+  await assertSucceeds(visitor.collection("repair_tracking").doc("CRS-SRV-0001_9876543210").get());
+  await assertFails(visitor.collection("repair_tracking").get());
+});
+

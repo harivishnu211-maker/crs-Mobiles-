@@ -39,43 +39,109 @@ service cloud.firestore {
       return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
     }
 
+    function optBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function optNum(data, key) {
+      return !(key in data) || (data[key] is number && data[key] >= 0);
+    }
+
     function isValidTs(val) {
       return val is timestamp && val <= request.time;
     }
 
     // --- ENTITY VALIDATION HELPERS ---
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'displayOrder', 'visible', 'archived', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['name', 'slug', 'description', 'imageUrl', 'subcategories', 'displayOrder', 'visible', 'archived', 'createdAt', 'updatedAt']) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 90 &&
+             optStr(data, 'description', 400) &&
+             optStr(data, 'imageUrl', 160000) &&
+             (!('subcategories' in data) || (data.subcategories is list && data.subcategories.size() <= 40)) &&
+             data.displayOrder is int && data.displayOrder >= 0 &&
+             data.visible is bool &&
+             data.archived is bool &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidBrand(data) {
+      return data.keys().hasAll(['name', 'slug', 'displayOrder', 'visible', 'archived', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['name', 'slug', 'logoUrl', 'displayOrder', 'visible', 'archived', 'createdAt', 'updatedAt']) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 90 &&
+             optStr(data, 'logoUrl', 160000) &&
+             data.displayOrder is int && data.displayOrder >= 0 &&
+             data.visible is bool &&
+             data.archived is bool &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidBanner(data) {
+      return data.keys().hasAll(['title', 'displayOrder', 'active', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'subtitle', 'badge', 'ctaLabel', 'ctaLink', 'imageUrl', 'displayOrder', 'active', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             optStr(data, 'subtitle', 320) &&
+             optStr(data, 'badge', 60) &&
+             optStr(data, 'ctaLabel', 50) &&
+             optStr(data, 'ctaLink', 200) &&
+             optStr(data, 'imageUrl', 160000) &&
+             data.displayOrder is int && data.displayOrder >= 0 &&
+             data.active is bool &&
+             isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
     function isValidProduct(data) {
       return data.keys().hasAll(['name', 'brand', 'category', 'sku', 'costPrice', 'sellPrice', 'stockQty', 'lowStockThreshold', 'activeOnStore', 'featured', 'createdAt', 'updatedAt']) &&
-             data.keys().hasOnly(['name', 'brand', 'model', 'category', 'sku', 'imei', 'description', 'warrantyInfo', 'costPrice', 'sellPrice', 'gstRate', 'stockQty', 'lowStockThreshold', 'imageUri', 'drawableKey', 'activeOnStore', 'featured', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['name', 'brand', 'model', 'category', 'subcategory', 'sku', 'imei', 'description', 'specifications', 'warrantyInfo', 'costPrice', 'sellPrice', 'offerPrice', 'gstRate', 'stockQty', 'lowStockThreshold', 'availabilityStatus', 'imageUri', 'images', 'drawableKey', 'activeOnStore', 'featured', 'archived', 'createdAt', 'updatedAt']) &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
              data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80 &&
              optStr(data, 'model', 100) &&
              data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             optStr(data, 'subcategory', 80) &&
              data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 60 &&
              optStr(data, 'imei', 60) &&
-             optStr(data, 'description', 1000) &&
+             optStr(data, 'description', 2000) &&
+             (!('specifications' in data) || (data.specifications is list && data.specifications.size() <= 40)) &&
              optStr(data, 'warrantyInfo', 200) &&
              data.costPrice is number && data.costPrice >= 0 &&
              data.sellPrice is number && data.sellPrice >= 0 &&
+             optNum(data, 'offerPrice') &&
              (!('gstRate' in data) || (data.gstRate is number && data.gstRate >= 0 && data.gstRate <= 100)) &&
              data.stockQty is int && data.stockQty >= 0 &&
              data.lowStockThreshold is int && data.lowStockThreshold >= 0 &&
-             optStr(data, 'imageUri', 600) &&
+             (!('availabilityStatus' in data) || data.availabilityStatus in ['In Stock', 'Out of Stock', 'Pre-Order', 'Unavailable']) &&
+             optStr(data, 'imageUri', 160000) &&
+             (!('images' in data) || (data.images is list && data.images.size() <= 8)) &&
              optStr(data, 'drawableKey', 40) &&
              data.activeOnStore is bool &&
              data.featured is bool &&
+             optBool(data, 'archived') &&
              isValidTs(data.createdAt) &&
              isValidTs(data.updatedAt);
     }
 
     function isValidPublicShopConfig(data) {
       return data.keys().hasAll(['shopName', 'whatsappNumber', 'phone', 'address', 'currencySymbol', 'updatedAt']) &&
-             data.keys().hasOnly(['shopName', 'tagline', 'whatsappNumber', 'phone', 'address', 'currencySymbol', 'invoiceFooter', 'updatedAt']) &&
+             data.keys().hasOnly(['shopName', 'tagline', 'logoUrl', 'whatsappNumber', 'phone', 'email', 'address', 'locationText', 'businessHours', 'promoBannerText', 'aboutSummary', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'currencySymbol', 'invoiceFooter', 'updatedAt']) &&
              data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 100 &&
              optStr(data, 'tagline', 160) &&
+             optStr(data, 'logoUrl', 160000) &&
              data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20 &&
              data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30 &&
+             optStr(data, 'email', 120) &&
              data.address is string && data.address.size() <= 300 &&
+             optStr(data, 'locationText', 200) &&
+             optStr(data, 'businessHours', 200) &&
+             optStr(data, 'promoBannerText', 250) &&
+             optStr(data, 'aboutSummary', 1500) &&
+             optStr(data, 'facebookUrl', 300) &&
+             optStr(data, 'instagramUrl', 300) &&
+             optStr(data, 'youtubeUrl', 300) &&
              data.currencySymbol is string && data.currencySymbol.size() >= 1 && data.currencySymbol.size() <= 6 &&
              optStr(data, 'invoiceFooter', 300) &&
              isValidTs(data.updatedAt);
@@ -83,11 +149,18 @@ service cloud.firestore {
 
     function isValidAdminSettings(data) {
       return data.keys().hasAll(['defaultGstRate', 'gstByDefault', 'updatedAt']) &&
-             data.keys().hasOnly(['email', 'gstin', 'defaultGstRate', 'gstByDefault', 'updatedAt']) &&
+             data.keys().hasOnly(['email', 'gstin', 'businessRegNumber', 'defaultGstRate', 'gstByDefault', 'whatsappApiEnabled', 'whatsappPhoneNumberId', 'whatsappBusinessAccountId', 'invoicePrefix', 'orderPrefix', 'servicePrefix', 'updatedAt']) &&
              optStr(data, 'email', 120) &&
              optStr(data, 'gstin', 30) &&
+             optStr(data, 'businessRegNumber', 80) &&
              data.defaultGstRate is number && data.defaultGstRate >= 0 && data.defaultGstRate <= 100 &&
              data.gstByDefault is bool &&
+             optBool(data, 'whatsappApiEnabled') &&
+             optStr(data, 'whatsappPhoneNumberId', 100) &&
+             optStr(data, 'whatsappBusinessAccountId', 100) &&
+             optStr(data, 'invoicePrefix', 20) &&
+             optStr(data, 'orderPrefix', 20) &&
+             optStr(data, 'servicePrefix', 20) &&
              isValidTs(data.updatedAt);
     }
 
@@ -103,27 +176,34 @@ service cloud.firestore {
              (!('quantity' in data) || (data.quantity is int && data.quantity >= 1 && data.quantity <= 999)) &&
              data.issueDescription is string && data.issueDescription.size() >= 1 && data.issueDescription.size() <= 1000 &&
              optStr(data, 'notes', 500) &&
-             optStr(data, 'photoBase64', 120000) &&
+             optStr(data, 'photoBase64', 140000) &&
              data.status in ['New', 'Reviewed', 'Converted', 'Closed'] &&
              isValidTs(data.createdAt);
     }
 
     function isValidWhatsAppOrder(data) {
       return data.keys().hasAll(['orderRef', 'customerName', 'customerPhone', 'productName', 'quantity', 'totalAmount', 'status', 'createdAt', 'updatedAt']) &&
-             data.keys().hasOnly(['orderRef', 'customerName', 'customerPhone', 'productId', 'productName', 'brand', 'model', 'quantity', 'unitPrice', 'totalAmount', 'customerMessage', 'status', 'notes', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['orderRef', 'customerName', 'customerPhone', 'productId', 'productName', 'brand', 'model', 'quantity', 'unitPrice', 'totalAmount', 'items', 'fulfillmentType', 'deliveryAddress', 'orderDate', 'customerMessage', 'status', 'notes', 'invoiceId', 'invoiceNumber', 'source', 'createdAt', 'updatedAt']) &&
              data.orderRef is string && data.orderRef.size() >= 1 && data.orderRef.size() <= 40 &&
              data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
              data.customerPhone is string && data.customerPhone.size() >= 5 && data.customerPhone.size() <= 25 &&
              optStr(data, 'productId', 128) &&
-             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 140 &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 200 &&
              optStr(data, 'brand', 80) &&
              optStr(data, 'model', 100) &&
              data.quantity is int && data.quantity >= 1 &&
              (!('unitPrice' in data) || (data.unitPrice is number && data.unitPrice >= 0)) &&
              data.totalAmount is number && data.totalAmount >= 0 &&
+             (!('items' in data) || (data.items is list && data.items.size() <= 50)) &&
+             (!('fulfillmentType' in data) || data.fulfillmentType in ['Store Collection', 'Local Delivery']) &&
+             optStr(data, 'deliveryAddress', 400) &&
+             optStr(data, 'orderDate', 40) &&
              optStr(data, 'customerMessage', 1000) &&
-             data.status in ['Enquiry', 'Confirmed', 'Completed', 'Cancelled'] &&
+             data.status in ['New Order', 'Confirmed', 'Processing', 'Ready for Collection', 'Dispatched', 'Completed', 'Cancelled', 'Enquiry'] &&
              optStr(data, 'notes', 500) &&
+             optStr(data, 'invoiceId', 128) &&
+             optStr(data, 'invoiceNumber', 40) &&
+             (!('source' in data) || data.source in ['Website', 'Admin']) &&
              isValidTs(data.createdAt) &&
              isValidTs(data.updatedAt);
     }
@@ -158,13 +238,16 @@ service cloud.firestore {
 
     function isValidInvoice(data) {
       return data.keys().hasAll(['invoiceNumber', 'customerName', 'gstEnabled', 'subtotal', 'gstAmount', 'discount', 'grandTotal', 'amountReceived', 'outstandingBalance', 'paymentStatus', 'items', 'createdAt', 'updatedAt']) &&
-             data.keys().hasOnly(['invoiceNumber', 'customerId', 'customerName', 'customerPhone', 'customerGstin', 'gstEnabled', 'subtotal', 'gstAmount', 'discount', 'grandTotal', 'amountReceived', 'outstandingBalance', 'paymentReceivedDate', 'paymentNotes', 'paymentStatus', 'warrantyDetails', 'notes', 'items', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['invoiceNumber', 'orderId', 'orderRef', 'customerId', 'customerName', 'customerPhone', 'customerGstin', 'gstEnabled', 'businessRegNumber', 'subtotal', 'gstAmount', 'discount', 'grandTotal', 'amountReceived', 'outstandingBalance', 'paymentReceivedDate', 'paymentNotes', 'paymentStatus', 'warrantyDetails', 'notes', 'items', 'createdAt', 'updatedAt']) &&
              data.invoiceNumber is string && data.invoiceNumber.size() >= 3 && data.invoiceNumber.size() <= 40 &&
+             optStr(data, 'orderId', 128) &&
+             optStr(data, 'orderRef', 40) &&
              optStr(data, 'customerId', 128) &&
              data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
              optStr(data, 'customerPhone', 25) &&
              optStr(data, 'customerGstin', 30) &&
              data.gstEnabled is bool &&
+             optStr(data, 'businessRegNumber', 80) &&
              data.subtotal is number && data.subtotal >= 0 &&
              data.gstAmount is number && data.gstAmount >= 0 &&
              data.discount is number && data.discount >= 0 &&
@@ -184,7 +267,7 @@ service cloud.firestore {
 
     function isValidRepairTicket(data) {
       return data.keys().hasAll(['ticketNumber', 'customerName', 'customerPhone', 'deviceBrand', 'deviceModel', 'issueDescription', 'estimatedCost', 'partsCost', 'finalCost', 'advancePaid', 'status', 'createdAt', 'updatedAt']) &&
-             data.keys().hasOnly(['ticketNumber', 'customerId', 'customerName', 'customerPhone', 'deviceBrand', 'deviceModel', 'imeiOrSerial', 'issueDescription', 'accessoriesIncluded', 'estimatedCost', 'partsCost', 'finalCost', 'advancePaid', 'photoBase64', 'status', 'notes', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['ticketNumber', 'customerId', 'customerName', 'customerPhone', 'deviceBrand', 'deviceModel', 'imeiOrSerial', 'issueDescription', 'accessoriesIncluded', 'receivedDate', 'expectedDeliveryDate', 'estimatedCost', 'partsCost', 'finalCost', 'advancePaid', 'showEstimateToCustomer', 'photoBase64', 'photos', 'status', 'notes', 'createdAt', 'updatedAt']) &&
              data.ticketNumber is string && data.ticketNumber.size() >= 3 && data.ticketNumber.size() <= 40 &&
              optStr(data, 'customerId', 128) &&
              data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
@@ -194,14 +277,33 @@ service cloud.firestore {
              optStr(data, 'imeiOrSerial', 60) &&
              data.issueDescription is string && data.issueDescription.size() >= 1 && data.issueDescription.size() <= 1000 &&
              optStr(data, 'accessoriesIncluded', 200) &&
+             optStr(data, 'receivedDate', 40) &&
+             optStr(data, 'expectedDeliveryDate', 40) &&
              data.estimatedCost is number && data.estimatedCost >= 0 &&
              data.partsCost is number && data.partsCost >= 0 &&
              data.finalCost is number && data.finalCost >= 0 &&
              data.advancePaid is number && data.advancePaid >= 0 &&
-             optStr(data, 'photoBase64', 120000) &&
-             data.status in ['Received', 'Diagnosing', 'Waiting Parts', 'Ready', 'Delivered'] &&
+             optBool(data, 'showEstimateToCustomer') &&
+             optStr(data, 'photoBase64', 140000) &&
+             (!('photos' in data) || (data.photos is list && data.photos.size() <= 6)) &&
+             data.status in ['Received', 'Under Inspection', 'Waiting for Parts', 'Repair in Progress', 'Completed', 'Ready for Delivery', 'Delivered', 'Cancelled', 'Diagnosing', 'Waiting Parts', 'Ready'] &&
              optStr(data, 'notes', 500) &&
              isValidTs(data.createdAt) &&
+             isValidTs(data.updatedAt);
+    }
+
+    function isValidRepairTracking(data) {
+      return data.keys().hasAll(['serviceId', 'brand', 'model', 'status', 'receivedDate', 'latestUpdate', 'updatedAt']) &&
+             data.keys().hasOnly(['serviceId', 'brand', 'model', 'status', 'receivedDate', 'latestUpdate', 'estimatedCharges', 'showEstimateToCustomer', 'expectedDeliveryDate', 'updatedAt']) &&
+             data.serviceId is string && data.serviceId.size() >= 3 && data.serviceId.size() <= 40 &&
+             data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80 &&
+             data.model is string && data.model.size() >= 1 && data.model.size() <= 100 &&
+             data.status is string && data.status.size() >= 1 && data.status.size() <= 40 &&
+             data.receivedDate is string && data.receivedDate.size() <= 40 &&
+             data.latestUpdate is string && data.latestUpdate.size() <= 300 &&
+             optNum(data, 'estimatedCharges') &&
+             optBool(data, 'showEstimateToCustomer') &&
+             optStr(data, 'expectedDeliveryDate', 40) &&
              isValidTs(data.updatedAt);
     }
 
@@ -245,6 +347,27 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(productId);
     }
 
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /brands/{brandId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(brandId) && isValidBrand(incoming());
+      allow update: if isAdmin() && isValidId(brandId) && isValidBrand(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(brandId);
+    }
+
+    match /banners/{bannerId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(bannerId) && isValidBanner(incoming());
+      allow update: if isAdmin() && isValidId(bannerId) && isValidBanner(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(bannerId);
+    }
+
     // 2. Public storefront settings (`public`); admin-only mutations
     match /shop_config/{configId} {
       allow get: if configId == 'public' || isAdmin();
@@ -268,10 +391,18 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(requestId);
     }
 
-    // 5. Private Admin-only Business Collections
+    // 5. Sanitized public repair status lookup (exact ID+Phone get only, ZERO list, ZERO PII)
+    match /repair_tracking/{lookupId} {
+      allow get: if isValidId(lookupId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(lookupId) && isValidRepairTracking(incoming());
+      allow delete: if isAdmin() && isValidId(lookupId);
+    }
+
+    // 6. Customer Orders (public create-only for website checkout with New Order status; admin read/manage)
     match /whatsapp_orders/{orderId} {
       allow get, list: if isAdmin();
-      allow create: if isAdmin() && isValidId(orderId) && isValidWhatsAppOrder(incoming());
+      allow create: if isValidId(orderId) && isValidWhatsAppOrder(incoming()) && (isAdmin() || incoming().status == 'New Order');
       allow update: if isAdmin() && isValidId(orderId) && isValidWhatsAppOrder(incoming()) && incoming().createdAt == existing().createdAt;
       allow delete: if isAdmin() && isValidId(orderId);
     }
@@ -318,7 +449,7 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(expenseId);
     }
 
-    // 6. Admin Allowlists (strictly protected against self-promotion)
+    // 7. Admin Allowlists (strictly protected against self-promotion)
     match /admins/{uid} {
       allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow list, create, update, delete: if isAdmin();
